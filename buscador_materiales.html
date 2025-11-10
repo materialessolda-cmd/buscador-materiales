@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Listado de materiales con precios en Quetzales</title>
+<style>
+  body{font-family:system-ui,Arial;background:#f6f7fb;padding:18px}
+  .container{max-width:980px;margin:0 auto;background:#fff;border-radius:10px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,0.06)}
+  h1{margin-bottom:12px;font-size:22px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  input[type=text]{padding:8px;border:1px solid #ddd;border-radius:6px;font-size:14px;flex:1}
+  button{padding:8px 10px;border-radius:6px;border:1px solid #ccc;background:#f2f2f6;cursor:pointer}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{text-align:left;padding:10px;border-bottom:1px solid #eee}
+  th{background:#fafafa;font-weight:600}
+  tr:hover{background:#fbfbff}
+  .price{white-space:nowrap;font-weight:600;text-align:left}
+  mark{background:#fff475;padding:0 4px;border-radius:3px}
+  .empty{padding:20px;text-align:center;color:#666}
+  .small{font-size:13px;color:#555}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Listado de materiales (precios en Quetzales)</h1>
+  <div class="controls">
+    <input id="search" type="text" placeholder="Buscar material o palabra..." />
+    <label class="small" style="display:flex;align-items:center;gap:6px"><input id="exact" type="checkbox" /> Coincidencia exacta</label>
+    <button id="clear">Limpiar</button>
+    <div id="count" class="small" style="margin-left:auto"></div>
+  </div>
+
+  <table id="results" aria-live="polite">
+    <thead><tr><th>Material</th><th style="width:180px">Precio</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div id="empty" class="empty" style="display:none">No se encontraron materiales.</div>
+</div>
+
+<script>
+const items = [{"name": "Tubo Redondo 1/2 Ligero Galvanizado", "price_raw": "Q 60.00"}, {"name": "Plana de 1/2 X 3/16", "price_raw": "Q 35.00"}, {"name": "Angular 1 1/2 x 1/8 Comercial", "price_raw": "Q 115.00"}, {"name": "Angular 1x1/8", "price_raw": "Q 60.00"}, {"name": "Plana 1 1/4 x 3/16", "price_raw": "Q 90.00"}, {"name": "Plana 1x3/16", "price_raw": "Q 65.00"}, {"name": "Plana 1 1/4 x 1/8", "price_raw": "Q 50.00"}, {"name": "Angular 11/4 x 1/8", "price_raw": "Q 95.00"}, {"name": "tubo rectangular 3x2 chapa 18", "price_raw": "Q 145.00"}, {"name": "Tubo Rectangular Estructural 3 X 2 Chapa 18", "price_raw": "Q 145.00"}, {"name": "Tubo Rectangular Estructural 6 x 4 ch 14", "price_raw": "Q 500.00"}, {"name": "Tubo Rectangular Estructural 4 x 2 ch 14", "price_raw": "Q 270.00"}, {"name": "Tubo Cuadrado Estructural 3/4 chapa 16", "price_raw": "Q 50.00"}, {"name": "Varilla Cuadrada Entorchada 1/2", "price_raw": "Q 65.00"}, {"name": "Varilla cuadrada 1/2 Comercial", "price_raw": "Q 60.00"}, {"name": "Adorno Roseta 5 Petalos Labrada con Boton 78x1", "price_raw": "Q 5.00"}, {"name": "Electrodo 3/32 Punto Cafez Eka", "price_raw": "Q 15.00"}, {"name": "Bisagra 5/8", "price_raw": "Q 7.00"}, {"name": "Hierro de Construccion 1/2 Legitimo", "price_raw": "Q 47.85"}, {"name": "Varilla lisa 1/2 Legitima", "price_raw": "Q 60.00"}, {"name": "Angular 3/4 x 1/8 Comercial", "price_raw": "Q 50.00"}, {"name": "Tubo Cuadrado Estructural 1 1/4 Chapa 18 mm", "price_raw": "Q 70.00"}, {"name": "Plana 1/2 x 1/8 Comercial", "price_raw": "Q 20.00"}, {"name": "Plana 3/4 x 1/8 Comercial", "price_raw": "Q 30.00"}, {"name": "Angular 1 1/4 x 1/8 Comercial", "price_raw": "Q 80.00"}, {"name": "Lamina Fría 2 X 1 X 3/64", "price_raw": "Q 180.00"}, {"name": "Metros material", "price_raw": "Q 1.00"}, {"name": "Tubo Rectangular Estructural 2 x 1 Ch 18mm", "price_raw": "Q 70.00"}, {"name": "Tubo Estructural Rectangular 4 x 2 ch 16 Comercia", "price_raw": "Q 185.00"}, {"name": "Tubo Cuadrado Estructural 4 x 4 ch 16 legitimo", "price_raw": "Q 295.00"}, {"name": "Platina 1/8 14 x 4", "price_raw": "Q 75.00"}, {"name": "tub. rectangular 2×1 ch 16. negro", "price_raw": "Q 95.00"}, {"name": "lamina lisa 4×8 ×1/16", "price_raw": "Q 300.00"}, {"name": "plana 1×1/8 comercial", "price_raw": "Q 40.00"}, {"name": "pintura R15 negro galon", "price_raw": "Q 140.00"}, {"name": "angula 2×1/8", "price_raw": "Q 155.00"}, {"name": "varilla lisa 3/8", "price_raw": "Q 35.00"}, {"name": "bisagra de bandera 3×3", "price_raw": "Q 5.00"}, {"name": "tub. redondo galvanizado 1 ch 16", "price_raw": "Q 75.00"}, {"name": "chapa yale", "price_raw": "Q 145.00"}, {"name": "Tablero Santorini, Madrid, Viena 3/64", "price_raw": "Q 350.00"}, {"name": "Angular 1 1/4 x 1/8 Comercial", "price_raw": "Q 100.00"}, {"name": "Tubo Cuadrado Estructural 1 x 1 Chapa 18", "price_raw": "Q 55.00"}, {"name": "Varilla Cuadrada Entorchada 1/2", "price_raw": "Q 65.00"}, {"name": "Varilla lisa 1/2 Legitima", "price_raw": "Q 65.00"}, {"name": "Tubo Rectangular 1 x 1 1/2 ch 18", "price_raw": "Q 80.00"}, {"name": "Angular 1 x 1/8 Comercial", "price_raw": "Q 65.00"}, {"name": "Chapas Yale Italiana Larga", "price_raw": "Q 145.00"}, {"name": "Hierro T 3/4 x 1/8", "price_raw": "Q 95.00"}, {"name": "Lamina Lisa Fría 3 x 6 1mm", "price_raw": "Q 120.00"}, {"name": "Plana 1/2 x 1/8 Comercial", "price_raw": "Q 20.00"}, {"name": "Plana 3/4 x 1/8 Comercial", "price_raw": "Q 30.00"}, {"name": "Tubo Proceso 2 ch 16", "price_raw": "Q 110.00"}, {"name": "Tubo rectangular 4x2 chapa 16", "price_raw": "Q 195.00"}, {"name": "tubo rectangular 3x1 chapa 18", "price_raw": "Q 130.00"}, {"name": "tubo rectangular 2x1 chapa 18", "price_raw": "Q 85.00"}, {"name": "tubo cuadrado 2x2 chapa 18mm", "price_raw": "Q 100.00"}, {"name": "tubo cuadrado 2x2 chapa 16mm", "price_raw": "Q 130.00"}, {"name": "galon celco R15", "price_raw": "Q 140.00"}, {"name": "Riel 8 Pies", "price_raw": "Q 250.00"}, {"name": "Riel 1o", "price_raw": "Q 275.00"}, {"name": "Rodos par", "price_raw": "Q 189.00"}, {"name": "Rosetas", "price_raw": "Q 12.00"}, {"name": "Spray", "price_raw": "Q 30.00"}, {"name": "1/4 Pintura Blanca", "price_raw": "Q 40.00"}, {"name": "Tubo Cuadrado Estructural 1 1/4 ch 16 mm", "price_raw": "Q 80.00"}, {"name": "Pintura R-15 Celco Negro Brillante Galon", "price_raw": "Q 140.00"}, {"name": "Riel para porton pesado National N105-726 - 8 pies", "price_raw": "Q 230.00"}, {"name": "Rodo para riel pesado National N181-461 - 300lb", "price_raw": "Q 140.00"}, {"name": "Hiltin", "price_raw": "Q 3.00"}, {"name": "Tubo redondo galvanizado 1 chapa 16", "price_raw": "Q 112.00"}, {"name": "Tubo redondo galvanizado 1 chapa 12", "price_raw": "Q 175.00"}, {"name": "ANGULAR INOX 304 1/8 x 1 1/4 x 6m", "price_raw": "Q 305.00"}, {"name": "ANGULAR INOX 304 3/16 x 1 x 6m", "price_raw": "Q 319.00"}, {"name": "LAMINA PERFORADA INOX 304 1.5mm x A. 4.0mm x 1m x 2m", "price_raw": "Q 847.00"}, {"name": "LAMINA INOX 304 P 3.0mm x 4 x 8", "price_raw": "Q 1,818.00"}, {"name": "TUBO SCH 40 INOX 304 DIA. 1/4 x 6m", "price_raw": "Q 179.00"}, {"name": "EJE REDONDO INOX 304 5/16 x 6m", "price_raw": "Q 69.00"}, {"name": "EJE REDONDO INOX 304 1/2 x 6m", "price_raw": "Q 167.00"}, {"name": "TUBO REDONDO INOX 304 4 x 1.5mm x 6m", "price_raw": "Q 638.00"}, {"name": "Disco Corte Acero Inox. 4 1/2\"", "price_raw": "Q 6.00"}, {"name": "Cinta Metrica Fibra/Vidrio 30 mts", "price_raw": "Q 68.50"}, {"name": "Lentes de Seguridad Ajustables Tolsen", "price_raw": "Q 25.00"}, {"name": "Hilo Nylon 1.00 mm Vikingo", "price_raw": "Q 21.00"}, {"name": "Barra Tiza", "price_raw": "Q 2.50"}, {"name": "Guantes P/Soldadura Industrial Tolsen", "price_raw": "Q -67.00"}, {"name": "Escuadra 12\" para carpintero", "price_raw": "Q 28.99"}, {"name": "Escuadra 8\" para carpintero", "price_raw": "Q 22.99"}, {"name": "Guantes de carnaza premium", "price_raw": "Q 39.99"}, {"name": "VIGA W.F 10 x 15 Lbs/Pie x 20'", "price_raw": "Q 1,560.00"}, {"name": "Viga W.F 6 x 12 Lbs/Pie x 20'", "price_raw": "Q 1,248.00"}, {"name": "Costanera H.N. 2 X 6 LEGITIMA", "price_raw": "Q 179.00"}, {"name": "LAMINA NEGRA 1/2\" X 4' X 8'", "price_raw": "Q 2,483.50"}, {"name": "LAMINA NEGRA 1/8 X 4' X 8'", "price_raw": "Q 621.00"}, {"name": "Lam lisa 4 x 8 Prep Cal 24", "price_raw": "Q 253.00"}, {"name": " Plano 1/4\" X 2\" X 20'", "price_raw": "Q 157.50"}, {"name": "Angular 3/16\" X 1 1/4\" X 20'", "price_raw": "Q 141.00"}, {"name": "OXIGENO TRIGAS GT DE 300P.C TIPO INDUSTRIAL", "price_raw": "Q 420.00"}, {"name": "Washa d/presion 5/8", "price_raw": "Q 2.50"}, {"name": "TUERCA. 5/8 GRADO 5 R/O", "price_raw": "Q 5.00"}, {"name": "Roldada 5/8", "price_raw": "Q 2.50"}, {"name": "TORNILLO. 5/8x2-1/2 G/5 R/O", "price_raw": "Q 10.00"}, {"name": "Limpiaboquillas", "price_raw": "Q 25.00"}, {"name": "Chispero", "price_raw": "Q 32.00"}, {"name": "Boquilla #3 gas propano y acetileno", "price_raw": "Q 85.00"}, {"name": "Vidrio p/careta Transparente", "price_raw": "Q 3.00"}, {"name": "Careta para soldar", "price_raw": "Q 38.00"}, {"name": "Vidrio p/careta NO.12", "price_raw": "Q 3.00"}, {"name": "Porta Tiza con tiza A presion", "price_raw": "Q 17.50"}, {"name": "Escuadra Tolsen Para carpintero de 10\"", "price_raw": "Q 23.00"}, {"name": "Vise Grip tipo C indust. De 11\" Tolsen", "price_raw": "Q 115.00"}, {"name": "BROCA ESCALADA 1/4\"-3/4\" TOLSEN *75877", "price_raw": "Q 59.00"}];
+
+function escapeHtml(str){return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escapeRegex(str){return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');}
+function highlight(text, query){
+  if(!query) return escapeHtml(text);
+  const q = escapeRegex(query);
+  const re = new RegExp(q,'ig');
+  return escapeHtml(text).replace(re, m => '<mark>'+m+'</mark>');
+}
+function matches(item, q, exact){
+  if(!q) return true;
+  const name = (item.name || '').toLowerCase();
+  if(exact){
+    const words = name.split(/\W+/).filter(Boolean);
+    return words.includes(q.toLowerCase());
+  } else {
+    return name.includes(q.toLowerCase());
+  }
+}
+function render(query=''){
+  const q = query.trim();
+  const exact = document.getElementById('exact').checked;
+  const filtered = items.filter(it => matches(it, q, exact));
+  const tbody = document.querySelector('#results tbody');
+  tbody.innerHTML = '';
+  if(filtered.length === 0){
+    document.getElementById('empty').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+  } else {
+    document.getElementById('empty').style.display = 'none';
+    document.getElementById('results').style.display = '';
+    for(const it of filtered){
+      const tr = document.createElement('tr');
+      const tdName = document.createElement('td');
+      tdName.innerHTML = highlight(it.name, q);
+      const tdPrice = document.createElement('td');
+      tdPrice.className = 'price';
+      tdPrice.textContent = it.price_raw;
+      tr.appendChild(tdName);
+      tr.appendChild(tdPrice);
+      tbody.appendChild(tr);
+    }
+  }
+  document.getElementById('count').textContent = filtered.length + ' resultado' + (filtered.length !== 1 ? 's' : '');
+}
+document.getElementById('search').addEventListener('input', (e)=> render(e.target.value));
+document.getElementById('exact').addEventListener('change', ()=> render(document.getElementById('search').value));
+document.getElementById('clear').addEventListener('click', ()=> {document.getElementById('search').value=''; document.getElementById('exact').checked=false; render('');});
+render('');
+</script>
+</body>
+</html>
